@@ -1,6 +1,6 @@
 # LogDrop AI plugin: maintainer tooling
 
-This branch holds only the maintainer scripts for the plugin on `main`. It is kept off `main` on
+This branch holds the maintainer scripts and the logo (`assets/logo.png`) for the plugin on `main`. **Never copy the logo, an icon field or any script to `main`**: the Claude directory refuses those for an organization that is not Verified (see the Important note in the `main` README). It is kept off `main` on
 purpose: the Claude plugin directory refuses a version when the tracked branch contains scripts or a
 `package.json` with fields it does not allow (our organization is not Verified). See "Maintainer
 tooling" in the `main` README.

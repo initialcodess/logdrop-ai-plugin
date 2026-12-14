@@ -7,6 +7,11 @@ import { fileURLToPath } from 'node:url';
 // This script lives on the `tooling` branch, checked out at `.tooling/` inside a main checkout,
 // so the plugin root is the parent folder. See README.md on main, "Maintainer tooling".
 const root = fileURLToPath(new URL('../', import.meta.url));
+// The logo lives on this branch, never on main: the Claude directory refuses a version whose files
+// reference an image when the organization is not Verified (refused v0.1.0 on 2026-10-22 and
+// 2026-12-05). `package` copies it into the Codex ZIP and adds the logo fields there.
+const toolingLogo = fileURLToPath(new URL('./assets/logo.png', import.meta.url));
+const packagedLogo = './assets/logo.png';
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 const load = async (path) => JSON.parse(await readFile(join(root, path), 'utf8'));
 
@@ -73,7 +78,6 @@ function claudeFiles(manifest, mcp) {
       homepage,
       ...(repository ? { repository } : {}),
       license,
-      icon: manifest.extensions['com.openai'].interface.logo,
       privacyPolicyUrl: manifest.extensions['com.anthropic'].privacyPolicyUrl,
       keywords,
     },
@@ -95,7 +99,8 @@ function claudeFiles(manifest, mcp) {
 // not on main. Keep main to these files; see README.md on main, "Maintainer tooling".
 async function checkDirectoryPolicy() {
   const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const allowed = /(\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico)$|^LICENSE$|^\.gitignore$)/i;
+  // No images either: without Verified status a referenced image gets the version refused.
+  const allowed = /(\.(md|txt|json|ya?ml)$|^LICENSE$|^\.gitignore$)/i;
   const refused = tracked.filter((path) => !allowed.test(path) || /(^|\/)package\.json$/.test(path));
   assert.deepEqual(refused, [], `Claude directory policy: keep these off main (use the tooling branch): ${refused.join(', ')}`);
   for (const path of tracked) {
@@ -146,15 +151,14 @@ async function check(manifest, mcp, generated) {
     assert.equal(await readFile(join(root, path), 'utf8'), json(expected), `${path}: run npm run sync`);
   }
   const ui = manifest.extensions['com.openai'].interface;
-  for (const asset of [ui.logo, ui.composerIcon]) {
-    assert.equal(asset, './assets/logo.png');
-    const image = await readFile(join(root, asset));
-    assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-    // Claude listing icon: a square PNG, 512 to 2048 px per side, under 2 MB.
-    const [width, height] = [image.readUInt32BE(16), image.readUInt32BE(20)];
-    assert.ok(width === height && width >= 512 && width <= 2048 && image.length < 2 * 1024 * 1024,
-      `${asset}: the Claude icon must be a square PNG of 512-2048 px under 2 MB`);
-  }
+  assert.ok(ui.logo === undefined && ui.composerIcon === undefined,
+    'plugin.json on main must not reference an image; package adds the Codex logo fields');
+  const image = await readFile(toolingLogo);
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'tooling assets/logo.png must be a PNG');
+  // Codex and the Claude listing (uploaded in the portal) both want a square image.
+  const [width, height] = [image.readUInt32BE(16), image.readUInt32BE(20)];
+  assert.ok(width === height && width >= 512 && width <= 2048 && image.length < 2 * 1024 * 1024,
+    'tooling assets/logo.png must be a square PNG of 512-2048 px under 2 MB');
   await checkDirectoryPolicy();
   checkOpenAiSubmission(manifest);
   // A package must never carry a static credential or a tool implementation.
@@ -187,7 +191,7 @@ async function main() {
     // Refuse an existing package so removed components cannot remain in a release.
     await mkdir(join(root, 'dist'), { recursive: true });
     await mkdir(output);
-    const files = ['plugin.json', 'mcp.json', '.claude-plugin', '.mcp.json', 'assets', 'LICENSE', 'README.md', 'docs'];
+    const files = ['plugin.json', 'mcp.json', '.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'docs'];
     try {
       await readdir(join(root, 'skills'));
       files.push('skills');
@@ -195,6 +199,12 @@ async function main() {
       if (error.code !== 'ENOENT') throw error;
     }
     for (const path of files) await cp(join(root, path), join(output, path), { recursive: true });
+    // Codex shows the logo; it exists only inside the package.
+    await mkdir(join(output, 'assets'));
+    await cp(toolingLogo, join(output, packagedLogo));
+    const packaged = structuredClone(manifest);
+    Object.assign(packaged.extensions['com.openai'].interface, { composerIcon: packagedLogo, logo: packagedLogo });
+    await writeFile(join(output, 'plugin.json'), json(packaged));
     execFileSync('zip', ['-qr', `${output}.zip`, '.'], { cwd: output });
     console.log(`Package ready: ${output} and ${output}.zip (upload the ZIP to OpenAI)`);
   }
