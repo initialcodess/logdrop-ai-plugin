@@ -2,6 +2,16 @@
 
 Connect Codex, Claude Code, Cursor, or GitHub Copilot to LogDrop.
 
+> [!IMPORTANT]
+> **`main` must contain only Markdown, text, JSON and YAML files, plus `LICENSE` and `.gitignore`. No images, no icon or logo fields, no scripts, no `package.json`.**
+>
+> The Claude plugin directory scans `main`. LogDrop's organization is not Verified there, so a version that holds or references an image (`assets/logo.png`, an `icon` field in `.claude-plugin/plugin.json`, or `logo`/`composerIcon` in `plugin.json`) or holds a script is refused by the automated review. This refused v0.1.0 three times: 2026-10-22 (image), 2026-11-12 (script and `package.json`) and 2026-12-05 (image again, after the logo was put back by mistake).
+>
+> - The logo lives only on the `tooling` branch (`assets/logo.png`). `npm --prefix .tooling run package` copies it into the Codex ZIP and adds the logo fields there.
+> - The Claude listing icon is uploaded in the directory portal (Listing tab), never committed.
+> - `npm --prefix .tooling run check` fails when `main` breaks these rules. Do not weaken that check to make a commit pass.
+> - Revisit this only if the organization becomes Verified in the Claude directory.
+
 Investigate app health, crashes, device logs, HTTP requests, and security findings. Use supported project management features within the permissions you grant.
 
 **Status:** initial version for review, not yet published to plugin directories. Local Codex smoke tests covered skill selection and read-only health, security, and tracking-plan workflows using an existing authenticated MCP connection. First-time bundled-plugin OAuth and the other client/workflow combinations still need testing.
@@ -90,11 +100,9 @@ The output is `dist/logdrop-0.1.0/`. Packaging refuses to overwrite an existing 
 
 ### Maintainer tooling
 
-Do not add scripts, programs or a `package.json` to `main`, and do not merge the `tooling` branch into it. The Claude plugin directory scans `main`. For an organization that is not Verified, it refuses the version if `main` holds any file except Markdown, text, JSON, YAML, PNG/JPEG/GIF/WebP/ICO images, `LICENSE` and `.gitignore`, or a `package.json` with fields it does not allow (such as `scripts`). This refused v0.1.0 on 2026-11-12. `npm --prefix .tooling run check` fails when `main` breaks these rules.
+Do not add scripts, programs, images or a `package.json` to `main`, and do not merge the `tooling` branch into it. See the **Important** note at the top of this README for why and for the refusal history. `npm --prefix .tooling run check` fails when `main` breaks these rules.
 
-The logo at `assets/logo.png` is allowed. Codex uses it through `plugin.json`, and Claude uses it as the plugin icon through `icon` in `.claude-plugin/plugin.json`. It must stay a square PNG of 512 to 2048 px, under 2 MB.
-
-If LogDrop's organization later becomes Verified in the Claude directory, these rules can be reconsidered.
+The logo is kept on the `tooling` branch as a square PNG of 512 to 2048 px, under 2 MB. Packaging adds it to the Codex ZIP; the Claude listing icon is uploaded in the directory portal.
 
 - [Local installation steps](docs/local-testing.md)
 - [Platform differences and official sources](docs/platforms.md)
@@ -108,7 +116,6 @@ plugin.json                   Shared identity and Codex presentation
 mcp.json                      Portable connection configuration
 .claude-plugin/plugin.json    Generated Claude metadata
 .mcp.json                     Generated Claude HTTP connection
-assets/logo.png               LogDrop logo (Codex logo and Claude icon)
 skills/                       Shared SKILL.md workflows and focused references
 .tooling/                     Maintainer scripts, from the tooling branch; not in main
 docs/                         Platform notes and local testing

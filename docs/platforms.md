@@ -6,7 +6,7 @@ Official documentation checked on 2026-10-22. This is a source-based compatibili
 
 Codex, Cursor, and Copilot document support for Agent Plugins 1.0. Its fixed entry points are `plugin.json`, `mcp.json`, and optional `skills/`. The portable HTTP transport name is `streamable-http`.
 
-We use one portable package with shared skills and a remote MCP connection. There is no need for a separate Cursor manifest or Copilot-specific directory for these components. The logo is included as `assets/logo.png`. How a directory displays it depends on that directory's submission metadata.
+We use one portable package with shared skills and a remote MCP connection. There is no need for a separate Cursor manifest or Copilot-specific directory for these components. The repository holds no image: the logo is added only to the Codex package (see the Important note in the README). Other directories take their icon from their own submission form.
 
 ## Claude Code
 
@@ -18,7 +18,7 @@ Sources: [manifest reference](https://code.claude.com/docs/en/plugins-reference)
 
 ## Codex
 
-Codex documents root Agent Plugins manifests and portable MCP configuration. OpenAI presentation data belongs in `extensions.com.openai` in `plugin.json`; this package uses it for the display name, logo, and example prompts.
+Codex documents root Agent Plugins manifests and portable MCP configuration. OpenAI presentation data belongs in `extensions.com.openai` in `plugin.json`; this package uses it for the display name and example prompts, and the packaging step adds the logo fields and file to the Codex ZIP.
 
 For this local draft, authentication uses the client's MCP OAuth flow and server discovery. No credentials or scope list are fixed in the package. OpenAI's public directory requires its own remote MCP submission and authentication review. Check its current requirements before submission; a local package is not a completed public listing.
 
@@ -38,7 +38,7 @@ Sources: [plugin formats](https://docs.github.com/en/copilot/concepts/customizat
 
 ## Validation boundaries
 
-`npm --prefix .tooling run check` runs offline consistency checks for this package, including generated Claude files, matching versions, the production endpoint, the logo, the Claude directory file rules for `main`, skill entry points, and local Markdown links. It is not a replacement for a client's native validator, behavioral evaluation, or an OAuth test.
+`npm --prefix .tooling run check` runs offline consistency checks for this package, including generated Claude files, matching versions, the production endpoint, the tooling logo, the Claude directory file rules for `main` (no images, scripts or image references), skill entry points, and local Markdown links. It is not a replacement for a client's native validator, behavioral evaluation, or an OAuth test.
 
 Portable schema definitions: [plugin schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json), [MCP schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json).
 

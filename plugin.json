@@ -38,9 +38,7 @@
           "Use LogDrop to investigate the latest crashes in my project.",
           "Use LogDrop to find the HTTP endpoints with the most errors this week."
         ],
-        "brandColor": "#2389E8",
-        "composerIcon": "./assets/logo.png",
-        "logo": "./assets/logo.png"
+        "brandColor": "#2389E8"
       },
       "review": {
         "test_cases": {
