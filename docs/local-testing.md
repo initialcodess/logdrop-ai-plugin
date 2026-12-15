@@ -9,8 +9,8 @@ Run `npm --prefix .tooling run check` and `npm --prefix .tooling run package` fr
 With Claude Code installed:
 
 ```sh
-claude plugin validate /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.0
-claude --plugin-dir /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.0
+claude plugin validate /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.1
+claude --plugin-dir /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.1
 ```
 
 Open `/mcp`, select the plugin's LogDrop server, and authenticate. Complete the browser permission screen. This is a Claude Code test; it does not test Claude's web connector.
@@ -52,7 +52,7 @@ Restart Cursor or run **Developer: Reload Window**. Open **Customize** and check
 With Copilot CLI installed:
 
 ```sh
-copilot plugin install /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.0
+copilot plugin install /absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.1
 ```
 
 Use the client's MCP authentication action for the plugin-provided LogDrop server. Confirm the displayed server identifier before choosing it; plugin namespacing can differ from a manually added server.
@@ -64,7 +64,7 @@ For a local folder test, merge this setting into your VS Code settings:
 ```json
 {
   "chat.pluginLocations": {
-    "/absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.0": true
+    "/absolute/path/to/LogDrop-AI-Plugin/dist/logdrop-0.1.1": true
   }
 }
 ```

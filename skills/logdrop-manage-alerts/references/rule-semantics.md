@@ -27,7 +27,7 @@ Every rule destination must be an enabled, undeleted destination in the same pro
 ## Preview versus external test
 
 - `preview_alert_rule`: no saved mutation or delivery. It matches the provided scalar sample fields and supported EVENT properties; nested objects/lists are not a general-purpose condition engine. It does not evaluate threshold accumulation, cooldowns, or distinct-device windows.
-- `test_alert_destination` / `test_alert_destination_draft`: real email/Slack/webhook or other supported outbound test. Disabled state does not turn it into a dry run. Confirm the actual destination identity before sending; its URL/contacts may be redacted from read tools.
-- Destination save/update: configuration change, not a test send. An enabled target update can change routing for all referring rules. Preserve omitted compatible credentials according to the live tool; do not reconstruct them from redacted output.
+- `test_alert_destination`: real outbound test to a saved email/Slack/webhook destination. Disabled state does not turn it into a dry run. Confirm the actual destination identity before sending; its URL/contacts may be redacted from read tools. Unsaved drafts cannot be tested.
+- Destination save/update: configuration change, not a test send. An enabled target update can change routing for all referring rules. Webhook URLs, Slack targets, and authorization are set only in the panel (`prepare_alert_destination` returns the link); never collect or reconstruct them.
 
 Keep credentials and webhook URLs out of the answer. A test timeout can occur after successful delivery; inspect state rather than send again automatically.

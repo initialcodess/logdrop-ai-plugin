@@ -96,7 +96,7 @@ Build a clean, allowlisted plugin folder:
 npm --prefix .tooling run package
 ```
 
-The output is `dist/logdrop-0.1.0/`. Packaging refuses to overwrite an existing output folder. Remove that generated folder before rebuilding the same version.
+The output is `dist/logdrop-0.1.1/`. Packaging refuses to overwrite an existing output folder. Remove that generated folder before rebuilding the same version.
 
 ### Maintainer tooling
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "logdrop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Connect your AI assistant to LogDrop to investigate app health, crashes, logs, HTTP requests, and security findings, and manage supported project features.",
   "author": {
     "name": "LogDrop",
