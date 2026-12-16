@@ -1,15 +1,6 @@
 # Integration references
 
-Read only the relevant framework guide and the feature pages it links to:
-
-| Framework | Guide | Changelog |
-| --- | --- | --- |
-| Native iOS | https://developer.logdrop.io/docs/sdk/ios | https://developer.logdrop.io/docs/sdk/ios/changelog |
-| Native Android | https://developer.logdrop.io/docs/sdk/android | https://developer.logdrop.io/docs/sdk/android/changelog |
-| React Native | https://developer.logdrop.io/docs/sdk/react-native | https://developer.logdrop.io/docs/sdk/react-native/changelog |
-| Flutter | https://developer.logdrop.io/docs/sdk/flutter | https://developer.logdrop.io/docs/sdk/flutter/changelog |
-
-For other supported targets, follow the current `integration_documents` returned by the onboarding tools or the official documentation navigation. Do not substitute a mobile guide for web setup. If a guide is unreachable, report that limitation; do not invent APIs from a different SDK.
+The official guide address for each supported SDK (native iOS, native Android, React Native, Flutter) comes from the LogDrop server: its usage instructions and the `integration_documents` returned by the onboarding and setup tools. A framework changelog is that guide address followed by `/changelog`. Read only the relevant guide and the feature pages it links to; for an upgrade, also read its changelog. Do not substitute a mobile guide for web setup. If a guide is unreachable, report that limitation; do not invent APIs from a different SDK.
 
 ## Feature-specific completion
 

@@ -17,7 +17,7 @@ Use `get_sdk_onboarding_status`, `get_sdk_setup_guide`, `get_project_access`, an
 
 ## Implement the smallest complete change
 
-Read the current official guide for the framework and relevant feature before editing. For an upgrade, read its changelog and compare it to the installed version. See [integration references](references/integration.md) for guide links and feature checks. Do not copy version numbers or API calls from this skill.
+Read the current official guide for the framework and relevant feature before editing. For an upgrade, read its changelog and compare it to the installed version. See [integration references](references/integration.md) for where to find the guides and for feature checks. Do not copy version numbers or API calls from this skill.
 
 Preserve the app's startup lifecycle, existing identity/consent handling, build variants, and unrelated dependencies. Avoid duplicate initialization or double instrumentation. Follow documented native setup for bridges when required. If docs or source cannot be read, identify the gap and provide a scoped plan rather than claim implementation.
 
