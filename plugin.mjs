@@ -50,7 +50,8 @@ async function checkSkills() {
     assert.doesNotMatch(body, /\[TODO:|\[INSERT|\[PLACEHOLDER/);
     // Optional UI data is not a hard tool dependency or a second workflow.
     const ui = await readFile(join(directory, 'agents', 'openai.yaml'), 'utf8');
-    assert.ok(ui.includes(`$${name}`), `${entry.name}: default prompt must name the skill`);
+    // main says "the <name> skill" (no $VARIABLE-like text for the Claude scan); package restores Codex's $<name>.
+    assert.ok(ui.includes(`Use the ${name} skill`), `${entry.name}: default prompt must say "Use the ${name} skill"`);
     count += 1;
   }
   return count;
@@ -107,6 +108,23 @@ async function checkDirectoryPolicy() {
     const body = await readFile(join(root, path));
     assert.ok(!body.subarray(0, 2).equals(Buffer.from('#!')), `${path}: starts with #!`);
     if (!/\.(png|jpe?g|gif|webp|ico)$/i.test(path)) assert.ok(!body.includes(0), `${path}: contains NUL bytes`);
+  }
+  // Other plugins were refused for text inside Markdown/YAML files: web addresses, install or
+  // shell commands, $VARIABLES, image file names and settings file names. Keep addresses only in
+  // the manifest link fields, and keep maintainer notes on the tooling branch.
+  assert.deepEqual(tracked.filter((path) => path.startsWith('docs/')), [], 'Claude directory policy: keep maintainer docs on the tooling branch');
+  const banned = [
+    [/https?:\/\/|\bwww\.[a-z]/i, 'web address'],
+    [/\b(npm|npx|pnpm|yarn|curl|wget|brew|pip3?|git clone|git worktree|sudo|chmod)\b/, 'install or shell command'],
+    [/\$[A-Za-z_][A-Za-z0-9_]{2,}/, '$VARIABLE'],
+    [/\.(png|jpe?g|gif|svg|webp|ico|ttf|otf|woff2?)\b/i, 'image or font file name'],
+    [/\.mcp\.json|\.claude-plugin|plugin\.json|\.env\b/, 'settings file name'],
+  ];
+  for (const path of tracked.filter((name) => /\.(md|txt|ya?ml)$/i.test(name))) {
+    const lines = (await readFile(join(root, path), 'utf8')).split('\n');
+    lines.forEach((line, index) => {
+      for (const [pattern, label] of banned) assert.ok(!pattern.test(line), `Claude directory policy: ${path}:${index + 1} has a ${label}`);
+    });
   }
 }
 
@@ -191,7 +209,7 @@ async function main() {
     // Refuse an existing package so removed components cannot remain in a release.
     await mkdir(join(root, 'dist'), { recursive: true });
     await mkdir(output);
-    const files = ['plugin.json', 'mcp.json', '.claude-plugin', '.mcp.json', 'LICENSE', 'README.md', 'docs'];
+    const files = ['plugin.json', 'mcp.json', '.claude-plugin', '.mcp.json', 'LICENSE', 'README.md'];
     try {
       await readdir(join(root, 'skills'));
       files.push('skills');
@@ -199,6 +217,11 @@ async function main() {
       if (error.code !== 'ENOENT') throw error;
     }
     for (const path of files) await cp(join(root, path), join(output, path), { recursive: true });
+    // Codex invokes a skill by $name in its default prompt.
+    for (const skill of await readdir(join(output, 'skills'))) {
+      const ui = join(output, 'skills', skill, 'agents', 'openai.yaml');
+      await writeFile(ui, (await readFile(ui, 'utf8')).replace(`Use the ${skill} skill`, `Use $${skill}`));
+    }
     // Codex shows the logo; it exists only inside the package.
     await mkdir(join(output, 'assets'));
     await cp(toolingLogo, join(output, packagedLogo));

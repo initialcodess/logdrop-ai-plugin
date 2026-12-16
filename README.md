@@ -16,3 +16,10 @@ npm --prefix .tooling run package   # build dist/logdrop-<version>/ for Codex an
 ```
 
 Never merge this branch into `main` or copy these files there.
+
+## Text rules for `main` (added in 0.1.2)
+
+Other plugins got the same generic Claude refusal ("Not accepted by the automated review") because of text inside their Markdown files, not only because of image files. Since 0.1.2, `check` fails when any Markdown, text or YAML file on `main` contains a web address, an install or shell command, a `$VARIABLE`, an image or font file name, or a settings file name (`.mcp.json`, `plugin.json`, `.claude-plugin`). Web addresses belong only in the manifest link fields.
+
+- Maintainer docs (local testing, platform notes, skill review) live in `docs/` on this branch. The old `main` README is kept as `docs/main-readme-before-0.1.2.md`.
+- Skill default prompts on `main` say "Use the <skill> skill"; `package` rewrites them to Codex's `$<skill>` form inside the ZIP.
