@@ -7,9 +7,12 @@
     "url": "https://logdrop.io"
   },
   "homepage": "https://developer.logdrop.io/docs/panel/mcp",
+  "documentationUrl": "https://developer.logdrop.io/docs/panel/mcp",
+  "supportUrl": "https://developer.logdrop.io/docs/panel/mcp",
   "repository": "https://github.com/initialcodess/logdrop-ai-plugin",
   "license": "MIT",
   "privacyPolicyUrl": "https://logdrop.io/privacy",
+  "termsOfServiceUrl": "https://logdrop.io/terms",
   "keywords": [
     "logdrop",
     "observability",
