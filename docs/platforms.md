@@ -6,7 +6,7 @@ Official documentation checked on 2026-10-22. This is a source-based compatibili
 
 Codex, Cursor, and Copilot document support for Agent Plugins 1.0. Its fixed entry points are `plugin.json`, `mcp.json`, and optional `skills/`. The portable HTTP transport name is `streamable-http`.
 
-We use one portable package with shared skills and a remote MCP connection. There is no need for a separate Cursor manifest or Copilot-specific directory for these components. The repository holds no image: the logo is added only to the Codex package (see the Important note in the README). Other directories take their icon from their own submission form.
+We use one portable package with shared skills and a remote MCP connection. Cursor also needs its own generated manifest (see below); Copilot needs no separate directory. The repository holds no image: the logo is added only to the Codex package (see the Important note in the README). Other directories take their icon from their own submission form.
 
 ## Claude Code
 
@@ -26,7 +26,13 @@ Source: [package and install plugins](https://developers.openai.com/plugins/buil
 
 ## Cursor
 
-Cursor accepts the portable format for skills and MCP. Its `.cursor-plugin/plugin.json` format adds Cursor-specific rules, agents, commands, hooks, and variables. We do not need those components in this first version. A public listing requires a public repository and Cursor review.
+Cursor accepts the portable format for skills and MCP. Its `.cursor-plugin/plugin.json` format adds Cursor-specific rules, agents, commands, hooks, and variables. We do not need those components, but the marketplace review asked for the file itself (2026-12-25), so `sync` generates it from the portable manifest.
+
+- It points `mcpServers` to `.mcp.json`, because the listed plugins use the `http` transport name, not `streamable-http`.
+- It has no `logo` field, which is optional: a logo must be committed next to the manifest, and `main` must stay free of images for the Claude directory.
+- The schema refuses unknown fields, so `author` holds only the name.
+
+A public listing requires a public repository and Cursor review.
 
 Sources: [plugin reference](https://cursor.com/docs/reference/plugins), [local plugin testing](https://cursor.com/docs/plugins).
 

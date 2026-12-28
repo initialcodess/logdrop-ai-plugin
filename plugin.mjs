@@ -67,9 +67,10 @@ async function checkDocumentation(directory) {
 }
 
 // The portable manifest and MCP configuration are the only editable definitions.
-// Claude uses the same data, but names the HTTP transport differently.
-function claudeFiles(manifest, mcp) {
+// Claude and Cursor use the same data, but name the HTTP transport differently.
+function generatedFiles(manifest, mcp) {
   const { name, version, description, author, homepage, repository, license, keywords } = manifest;
+  const links = manifest.extensions['com.openai'].interface;
   return {
     '.claude-plugin/plugin.json': {
       name,
@@ -77,10 +78,27 @@ function claudeFiles(manifest, mcp) {
       description,
       author,
       homepage,
+      documentationUrl: homepage,
+      supportUrl: links.supportURL,
       ...(repository ? { repository } : {}),
       license,
       privacyPolicyUrl: manifest.extensions['com.anthropic'].privacyPolicyUrl,
+      termsOfServiceUrl: links.termsOfServiceURL,
       keywords,
+    },
+    // Cursor's schema refuses unknown fields, also inside author. Never add its optional logo field:
+    // main must not reference an image (Claude directory). Skills are found in skills/ by default.
+    '.cursor-plugin/plugin.json': {
+      name,
+      displayName: links.displayName,
+      version,
+      description,
+      author: { name: author.name },
+      homepage,
+      ...(repository ? { repository } : {}),
+      license,
+      keywords,
+      mcpServers: './.mcp.json',
     },
     '.mcp.json': {
       mcpServers: Object.fromEntries(
@@ -171,6 +189,7 @@ async function check(manifest, mcp, generated) {
   const ui = manifest.extensions['com.openai'].interface;
   assert.ok(ui.logo === undefined && ui.composerIcon === undefined,
     'plugin.json on main must not reference an image; package adds the Codex logo fields');
+  assert.ok(!('logo' in generated['.cursor-plugin/plugin.json']), 'The Cursor manifest must not reference an image');
   const image = await readFile(toolingLogo);
   assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'tooling assets/logo.png must be a PNG');
   // Codex and the Claude listing (uploaded in the portal) both want a square image.
@@ -193,14 +212,14 @@ async function main() {
   assert.ok(['sync', 'check', 'package'].includes(action), 'Use sync, check, or package.');
   const manifest = await load('plugin.json');
   const mcp = await load('mcp.json');
-  const generated = claudeFiles(manifest, mcp);
+  const generated = generatedFiles(manifest, mcp);
 
   if (action === 'sync') {
     for (const [path, value] of Object.entries(generated)) {
       await mkdir(dirname(join(root, path)), { recursive: true });
       await writeFile(join(root, path), json(value));
     }
-    console.log('Updated Claude compatibility files from plugin.json and mcp.json.');
+    console.log('Updated Claude and Cursor files from plugin.json and mcp.json.');
   }
   await check(manifest, mcp, generated);
 
