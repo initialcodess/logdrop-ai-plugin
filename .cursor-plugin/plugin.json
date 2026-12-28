@@ -1,0 +1,21 @@
+{
+  "name": "logdrop",
+  "displayName": "LogDrop",
+  "version": "0.1.2",
+  "description": "Connect your AI assistant to LogDrop to investigate app health, crashes, logs, HTTP requests, and security findings, and manage supported project features.",
+  "author": {
+    "name": "LogDrop"
+  },
+  "homepage": "https://developer.logdrop.io/docs/panel/mcp",
+  "repository": "https://github.com/initialcodess/logdrop-ai-plugin",
+  "license": "MIT",
+  "keywords": [
+    "logdrop",
+    "observability",
+    "mobile",
+    "crashes",
+    "security",
+    "mcp"
+  ],
+  "mcpServers": "./.mcp.json"
+}
